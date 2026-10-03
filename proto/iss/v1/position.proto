@@ -1,0 +1,23 @@
+syntax = "proto3";
+
+package iss.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "iss-tracker-server/internal/adapter/in/http/pb;pb";
+
+// Position is the wire representation of the ISS position, served by the
+// GET /api/iss/position endpoint.
+message Position {
+  double latitude = 1;
+  double longitude = 2;
+  double altitude_km = 3;
+  double velocity_kph = 4;
+  string visibility = 5;
+  google.protobuf.Timestamp timestamp = 6;
+}
+
+// HealthStatus is the wire representation served by GET /healthz.
+message HealthStatus {
+  string status = 1;
+}

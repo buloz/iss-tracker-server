@@ -2,12 +2,14 @@ package httpadapter
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"net/http"
 	"net/http/httptest"
 	"testing"
 
+	"google.golang.org/protobuf/proto"
+
+	"iss-tracker-server/internal/adapter/in/http/pb"
 	"iss-tracker-server/internal/core/domain"
 )
 
@@ -32,9 +34,9 @@ func TestHandler_GetPosition_Success(t *testing.T) {
 		t.Fatalf("expected status 200, got %d", rec.Code)
 	}
 
-	var got domain.Position
-	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
-		t.Fatalf("response is not valid JSON: %v", err)
+	var got pb.Position
+	if err := proto.Unmarshal(rec.Body.Bytes(), &got); err != nil {
+		t.Fatalf("response is not valid protobuf: %v", err)
 	}
 	if got.Latitude != 42 {
 		t.Errorf("expected latitude 42, got %v", got.Latitude)

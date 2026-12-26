@@ -1,45 +1,48 @@
 # iss-tracker-server
 
-Serveur REST exposant la position courante de la Station Spatiale
-Internationale, via l'API publique [wheretheiss.at](https://wheretheiss.at/w/developer).
+REST server exposing the current position of the International Space
+Station, using the public [wheretheiss.at](https://wheretheiss.at/w/developer) API.
 
-Projet d'apprentissage DevOps/CI-CD : la logique métier elle-même est
-volontairement simple, l'intérêt est le pipeline qui construit, teste et
-déploie ce service.
+DevOps/CI-CD learning project: the business logic is deliberately simple,
+the point is the pipeline that builds, tests and deploys this service.
 
 ## Architecture
 
-Architecture hexagonale (ports & adapters) :
+Hexagonal architecture (ports & adapters):
 
-- `internal/core/domain` — entités métier, sans aucune dépendance externe.
-- `internal/core/port/in` et `internal/core/port/out` — interfaces définissant
-  ce que le domaine expose (port entrant) et ce dont il a besoin (port sortant).
-- `internal/core/service` — implémente le port entrant, dépend du port
-  sortant (injecté), aucune dépendance HTTP ou réseau.
-- `internal/adapter/in/http` — adapter entrant : expose le domaine via REST.
-- `internal/adapter/out/wheretheiss` — adapter sortant : implémente le port
-  sortant en appelant l'API wheretheiss.at.
-- `internal/adapter/out/cache` — adapter sortant alternatif : décore un autre
-  `PositionProvider` avec un cache TTL en mémoire.
-- `cmd/server/main.go` — composition root : câble les adapters concrets au
-  domaine et démarre le serveur HTTP.
+- `internal/core/domain` — business entities, with no external dependency.
+- `internal/core/port/in` and `internal/core/port/out` — interfaces defining
+  what the domain exposes (inbound port) and what it needs (outbound port).
+- `internal/core/service` — implements the inbound port, depends on the
+  (injected) outbound port, no HTTP or network dependency.
+- `internal/adapter/in/http` — inbound adapter: exposes the domain over REST.
+- `internal/adapter/out/wheretheiss` — outbound adapter: implements the
+  outbound port by calling the wheretheiss.at API.
+- `internal/adapter/out/cache` — alternative outbound adapter: decorates
+  another `PositionProvider` with an in-memory TTL cache.
+- `cmd/server/main.go` — composition root: wires the concrete adapters to
+  the domain and starts the HTTP server.
 
 ## Endpoints
 
 - `GET /healthz` — health check.
-- `GET /api/iss/position` — position courante de l'ISS (latitude, longitude,
-  altitude, vitesse, visibilité, timestamp).
+- `GET /api/iss/position` — current ISS position (latitude, longitude,
+  altitude, velocity, visibility, timestamp).
 
-## Lancer en local
+## Run locally
 
 ```bash
 go run ./cmd/server
-# PORT=8080 par défaut, UPSTREAM_BASE_URL pour pointer vers un stub en test
-curl http://localhost:8080/healthz
-curl http://localhost:8080/api/iss/position
+# PORT=8080 by default, UPSTREAM_BASE_URL to point at a stub in tests
+curl -o - http://localhost:8080/healthz
+curl -o - http://localhost:8080/api/iss/position
 ```
 
-## Tests et lint
+Responses are binary protobuf (`application/x-protobuf`, schema in
+`proto/iss/v1/position.proto`). To read them in plain text, use the
+[iss-tracker-client-cli](https://github.com/buloz/iss-tracker-client-cli) client.
+
+## Tests and lint
 
 ```bash
 go test ./... -cover

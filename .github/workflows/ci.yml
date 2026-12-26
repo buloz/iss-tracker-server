@@ -36,8 +36,7 @@ jobs:
       - name: Enforce coverage threshold and comment on PR
         uses: vladopajic/go-test-coverage@v2
         with:
-          profile: coverage.out
-          threshold-total: 70
+          config: ./.testcoverage.yml
           git-token: ${{ secrets.GITHUB_TOKEN }}
 
   build-image:

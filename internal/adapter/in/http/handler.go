@@ -14,19 +14,17 @@ import (
 	"iss-tracker-server/internal/core/port/in"
 )
 
-// protobufContentType is the media type for the binary protobuf wire format,
-// per https://github.com/protocolbuffers/protobuf/blob/main/docs/content_types.md.
 const protobufContentType = "application/x-protobuf"
 
-type Handler struct {
+type PositionHandler struct {
 	useCase in.GetPositionUseCase
 }
 
-func NewHandler(useCase in.GetPositionUseCase) *Handler {
-	return &Handler{useCase: useCase}
+func NewHandler(useCase in.GetPositionUseCase) *PositionHandler {
+	return &PositionHandler{useCase: useCase}
 }
 
-func (h *Handler) GetPosition(w http.ResponseWriter, r *http.Request) {
+func (h *PositionHandler) GetPosition(w http.ResponseWriter, r *http.Request) {
 	pos, err := h.useCase.GetPosition(r.Context())
 	if err != nil {
 		http.Error(w, "failed to retrieve ISS position", http.StatusBadGateway)
@@ -36,7 +34,7 @@ func (h *Handler) GetPosition(w http.ResponseWriter, r *http.Request) {
 	writeProto(w, toProtoPosition(pos))
 }
 
-func (h *Handler) HealthCheck(w http.ResponseWriter, _ *http.Request) {
+func HealthCheck(w http.ResponseWriter, _ *http.Request) {
 	writeProto(w, &pb.HealthStatus{Status: "ok"})
 }
 

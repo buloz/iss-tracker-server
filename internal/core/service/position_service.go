@@ -7,8 +7,6 @@ import (
 	"iss-tracker-server/internal/core/port/out"
 )
 
-// PositionService implements the GetPositionUseCase inbound port by
-// delegating to whichever PositionProvider (outbound port) it was given.
 type PositionService struct {
 	provider out.PositionProvider
 }

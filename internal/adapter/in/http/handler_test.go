@@ -57,12 +57,10 @@ func TestHandler_GetPosition_UpstreamFailure(t *testing.T) {
 }
 
 func TestHandler_HealthCheck(t *testing.T) {
-	handler := NewHandler(&fakeUseCase{})
-
 	req := httptest.NewRequest(http.MethodGet, "/healthz", nil)
 	rec := httptest.NewRecorder()
 
-	handler.HealthCheck(rec, req)
+	HealthCheck(rec, req)
 
 	if rec.Code != http.StatusOK {
 		t.Fatalf("expected status 200, got %d", rec.Code)

@@ -29,10 +29,6 @@ type Client struct {
 	httpClient *http.Client
 }
 
-// NewClient builds a Client. An empty baseURL defaults to the real
-// wheretheiss.at endpoint; a nil httpClient defaults to http.DefaultClient.
-// Both are overridable so tests can stub the transport instead of hitting
-// the network.
 func NewClient(baseURL string, httpClient *http.Client) *Client {
 	if baseURL == "" {
 		baseURL = defaultBaseURL
